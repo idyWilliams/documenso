@@ -1,4 +1,5 @@
 import {
+  NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY,
   NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER,
   NEXT_PUBLIC_SIGNING_CONTACT_INFO,
   NEXT_PUBLIC_WEBAPP_URL,
@@ -39,17 +40,28 @@ export const signPdf = async ({ pdf }: SignOptions) => {
   const signer = await getSigner();
 
   const tsa = getTimestampAuthority();
+  const hasTsa = !!tsa;
 
-  const { bytes } = await pdf.sign({
-    signer,
-    reason: 'Signed by Documenso',
-    location: NEXT_PUBLIC_WEBAPP_URL(),
-    contactInfo: NEXT_PUBLIC_SIGNING_CONTACT_INFO(),
-    subFilter: NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER() ? 'adbe.pkcs7.detached' : 'ETSI.CAdES.detached',
-    timestampAuthority: tsa ?? undefined,
-    longTermValidation: !!tsa,
-    archivalTimestamp: !!tsa,
-  });
+  try {
+    const { bytes } = await pdf.sign({
+      signer,
+      reason: 'Signed by Documenso',
+      location: NEXT_PUBLIC_WEBAPP_URL(),
+      contactInfo: NEXT_PUBLIC_SIGNING_CONTACT_INFO(),
+      subFilter: NEXT_PRIVATE_USE_LEGACY_SIGNING_SUBFILTER() ? 'adbe.pkcs7.detached' : 'ETSI.CAdES.detached',
+      timestampAuthority: tsa ?? undefined,
+      longTermValidation: hasTsa,
+      archivalTimestamp: hasTsa,
+    });
 
-  return bytes;
+    return bytes;
+  } catch (error) {
+    console.error('[SIGNING] PDF signing failed', {
+      hasTsa,
+      timestampAuthorities: NEXT_PRIVATE_SIGNING_TIMESTAMP_AUTHORITY() ?? null,
+      error,
+    });
+
+    throw error;
+  }
 };

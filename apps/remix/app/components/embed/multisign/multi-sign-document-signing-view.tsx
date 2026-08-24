@@ -1,5 +1,6 @@
 import { PDF_VIEWER_PAGE_SELECTOR } from '@documenso/lib/constants/pdf-viewer';
 import { AppError, AppErrorCode } from '@documenso/lib/errors/app-error';
+import { isFieldUnsignedAndRequired } from '@documenso/lib/utils/advanced-fields-helpers';
 import { getDocumentDataUrlForPdfViewer } from '@documenso/lib/utils/envelope-download';
 import { sortFieldsByPosition } from '@documenso/lib/utils/fields';
 import { isSignatureFieldType } from '@documenso/prisma/guards/is-signature-field';
@@ -86,7 +87,7 @@ export const MultiSignDocumentSigningView = ({
     document?.fields.filter((field) => field.recipient.signingStatus === SigningStatus.SIGNED) ?? [],
   ];
 
-  const uninsertedFields = document?.fields.filter((field) => !field.inserted) ?? [];
+  const uninsertedFields = document?.fields.filter(isFieldUnsignedAndRequired) ?? [];
 
   const onSignField = async (payload: TSignFieldWithTokenMutationSchema) => {
     try {

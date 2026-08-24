@@ -87,7 +87,9 @@ export const MultiSignDocumentSigningView = ({
     document?.fields.filter((field) => field.recipient.signingStatus === SigningStatus.SIGNED) ?? [],
   ];
 
-  const uninsertedFields = document?.fields.filter(isFieldUnsignedAndRequired) ?? [];
+  const uninsertedFields = document?.fields.filter((field) => !field.inserted) ?? [];
+
+  const unsignedRequiredFields = document?.fields.filter(isFieldUnsignedAndRequired) ?? [];
 
   const onSignField = async (payload: TSignFieldWithTokenMutationSchema) => {
     try {
@@ -325,7 +327,7 @@ export const MultiSignDocumentSigningView = ({
                       <div className="hidden flex-1 group-data-[expanded]/document-widget:block md:block" />
 
                       <div className="embed--DocumentWidgetFooter mt-4 hidden w-full grid-cols-2 items-center group-data-[expanded]/document-widget:grid md:grid">
-                        {uninsertedFields.length > 0 ? (
+                        {unsignedRequiredFields.length > 0 ? (
                           <Button className="col-start-2" onClick={onNextFieldClick}>
                             <Trans>Next</Trans>
                           </Button>
